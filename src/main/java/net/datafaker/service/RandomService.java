@@ -34,10 +34,12 @@ public class RandomService {
     }
 
     public Integer nextInt(int minInclusive, int maxInclusive) {
-        if (minInclusive > maxInclusive)
+        if (minInclusive > maxInclusive) {
             throw new IllegalArgumentException("Min (%s) > Max (%s)".formatted(minInclusive, maxInclusive));
-        if (maxInclusive + 1 < 0)
+        }
+        if (maxInclusive + 1 < 0) {
             return (int) nextLong(minInclusive, maxInclusive);
+        }
 
         return random.nextInt(minInclusive, maxInclusive + 1);
     }
@@ -149,15 +151,21 @@ public class RandomService {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof RandomService that)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof RandomService that)) {
+            return false;
+        }
 
         return Objects.equals(random, that.random);
     }
 
     @Override
     public int hashCode() {
-        if (random == SHARED_RANDOM) return 1;
+        if (random == SHARED_RANDOM) {
+            return 1;
+        }
         return random != null ? random.hashCode() : 0;
     }
 

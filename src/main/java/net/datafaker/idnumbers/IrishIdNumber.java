@@ -96,7 +96,9 @@ public class IrishIdNumber implements IdNumberGenerator {
                 case 'W' -> 0;
                 default -> -1; // Invalid suffix
             };
-            if (extraValue == -1) return false;
+            if (extraValue == -1) {
+                return false;
+            }
             sum += extraValue * 9;
         }
         return ppsn.charAt(7) ==  calculateCheckSumCharacter(sum);
@@ -113,7 +115,7 @@ public class IrishIdNumber implements IdNumberGenerator {
      * @param sum The weighted sum of the PPSN digits and optional suffix value.
      * @return The checksum character.
      */
-    private char calculateCheckSumCharacter(int sum){
+    private char calculateCheckSumCharacter(int sum) {
         int remainder = sum % 23;
         return (remainder == 0) ? 'W' : (char) ('A' + remainder - 1);
     }

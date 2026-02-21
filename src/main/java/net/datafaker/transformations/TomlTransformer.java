@@ -2,7 +2,12 @@ package net.datafaker.transformations;
 
 import net.datafaker.sequence.FakeSequence;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 public class TomlTransformer<IN> implements Transformer<IN, String> {

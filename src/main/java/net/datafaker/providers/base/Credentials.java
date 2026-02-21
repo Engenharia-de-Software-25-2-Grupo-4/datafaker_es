@@ -154,7 +154,7 @@ public class Credentials extends AbstractProvider<BaseProviders> {
      * @return A randomly generated user ID based on the regex or null if the regex is null or invalid
      */
     public String userId(String regex) {
-        if(regex == null) {
+        if (regex == null) {
             return null;
         }
 

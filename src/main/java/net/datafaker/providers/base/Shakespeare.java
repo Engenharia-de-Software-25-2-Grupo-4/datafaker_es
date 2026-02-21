@@ -12,7 +12,8 @@ public class Shakespeare extends AbstractProvider<BaseProviders> {
         "Though this be madness, yet there is method in 't.",
         "That it should come to this!.",
         "There is nothing either good or bad, but thinking makes it so.",
-        "What a piece of work is man! how noble in reason! how infinite in faculty! in form and moving how express and admirable! in action how like an angel! in apprehension how like a god! the beauty of the world, the paragon of animals! .",
+        "What a piece of work is man! how noble in reason! how infinite in faculty! in form and moving how express and admirable! "
+            + "in action how like an angel! in apprehension how like a god! the beauty of the world, the paragon of animals! .",
         "The lady doth protest too much, methinks.",
         "In my mind's eye.",
         "A little more than kin, and less than kind.",

@@ -53,11 +53,19 @@ public class SimpleField<MyObject, MyType> implements Field<MyObject, MyType> {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof SimpleField<?, ?> that)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof SimpleField<?, ?> that)) {
+            return false;
+        }
 
-        if (!Objects.equals(name, that.name)) return false;
-        if (!Objects.equals(transform, that.transform)) return false;
+        if (!Objects.equals(name, that.name)) {
+            return false;
+        }
+        if (!Objects.equals(transform, that.transform)) {
+            return false;
+        }
         return Objects.equals(supplier, that.supplier);
     }
 

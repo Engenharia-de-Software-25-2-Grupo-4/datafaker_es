@@ -84,6 +84,6 @@ class PhoneNumberGenerator {
     private record CacheKey(
         String countryCodeIso2,
         PhoneNumberType phoneNumberType
-    ) {}
+    ) { }
 
 }

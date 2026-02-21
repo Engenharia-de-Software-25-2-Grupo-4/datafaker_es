@@ -98,14 +98,24 @@ class FakeValuesContext {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         FakeValuesContext that = (FakeValuesContext) o;
 
-        if (!Objects.equals(singletonLocale, that.singletonLocale)) return false;
-        if (!Objects.equals(filename, that.filename)) return false;
-        if (!Objects.equals(path, that.path)) return false;
+        if (!Objects.equals(singletonLocale, that.singletonLocale)) {
+            return false;
+        }
+        if (!Objects.equals(filename, that.filename)) {
+            return false;
+        }
+        if (!Objects.equals(path, that.path)) {
+            return false;
+        }
         return Objects.equals(url, that.url);
     }
 

@@ -22,7 +22,7 @@ public class SingaporeIdNumber implements IdNumberGenerator {
         return "SG";
     }
 
-    public enum Type {SINGAPOREAN_TWENTIETH_CENTURY, FOREIGNER_TWENTIETH_CENTURY, SINGAPOREAN_TWENTY_FIRST_CENTURY, FOREIGNER_TWENTY_FIRST_CENTURY}
+    public enum Type { SINGAPOREAN_TWENTIETH_CENTURY, FOREIGNER_TWENTIETH_CENTURY, SINGAPOREAN_TWENTY_FIRST_CENTURY, FOREIGNER_TWENTY_FIRST_CENTURY }
 
     private static String format(LocalDate issueDate, boolean citizen, int[] randomDigits) {
         int checkDigitInitialValue = issueDate.getYear() < 2000 ? 0 : 4;

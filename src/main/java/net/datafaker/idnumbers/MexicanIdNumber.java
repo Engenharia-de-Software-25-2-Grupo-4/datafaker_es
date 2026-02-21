@@ -125,9 +125,11 @@ public class MexicanIdNumber implements IdNumberGenerator {
         int v = str.length;
         for (int i = 0; i < str.length - 1; i++) {
             int number;
-            if (str[i] < '9')
+            if (str[i] < '9') {
                 number = str[i] - '0';
-            else number = str[i] - 'A' + 10;
+            } else {
+                number = str[i] - 'A' + 10;
+            }
             sum += number * v--;
         }
         sum = Math.abs((sum % 10) - 10);

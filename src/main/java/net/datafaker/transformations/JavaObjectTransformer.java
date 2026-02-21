@@ -132,12 +132,13 @@ public class JavaObjectTransformer implements Transformer<Object, Object> {
      */
     @Override
     public Stream<Object> generateStream(final Schema<Object, ?> schema, long limit) {
-        if(sourceClazz.isEmpty())
+        if (sourceClazz.isEmpty()) {
             return Stream.empty();
-        else
+        } else {
             return Stream
                 .generate(() -> apply(sourceClazz.get(), schema))
                 .limit(limit);
+        }
     }
 
     @Override

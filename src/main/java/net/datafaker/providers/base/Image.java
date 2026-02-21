@@ -169,7 +169,12 @@ public class Image extends AbstractProvider<BaseProviders> {
             for (int x = 0; x < width; x += boxSize) {
                 Color randomColor = randomColor();
                 String color = String.format("#%02x%02x%02x", randomColor.getRed(), randomColor.getGreen(), randomColor.getBlue());
-                svg.append("<rect x=\"").append(x).append("\" y=\"").append(y).append("\" width=\"").append(boxSize).append("\" height=\"").append(boxSize).append("\" fill=\"").append(color).append("\"/>");
+                svg.append("<rect x=\"").append(x)
+                    .append("\" y=\"").append(y)
+                    .append("\" width=\"").append(boxSize)
+                    .append("\" height=\"").append(boxSize)
+                    .append("\" fill=\"").append(color)
+                    .append("\"/>");
             }
         }
 

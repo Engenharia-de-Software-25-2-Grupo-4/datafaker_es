@@ -62,7 +62,9 @@ public class Number extends AbstractProvider<BaseProviders> {
      * if min = max, return min
      */
     public int numberBetween(int min, int max) {
-        if (min == max) return min;
+        if (min == max) {
+            return min;
+        }
         final int realMin = Math.min(min, max);
         final int realMax = Math.max(min, max);
         final int amplitude = realMax - realMin;
@@ -89,7 +91,9 @@ public class Number extends AbstractProvider<BaseProviders> {
      * if min = max, return min
      */
     public long numberBetween(long min, long max) {
-        if (min == max) return min;
+        if (min == max) {
+            return min;
+        }
         final long realMin = Math.min(min, max);
         final long realMax = Math.max(min, max);
         final long amplitude = realMax - realMin;
@@ -122,8 +126,12 @@ public class Number extends AbstractProvider<BaseProviders> {
     }
 
     private long pow(long value, int d) {
-        if (d == 0) return 1;
-        if (d == 1) return value;
+        if (d == 0) {
+            return 1;
+        }
+        if (d == 1) {
+            return value;
+        }
         if ((d & 1) == 0) {
             long pow = pow(value, d >> 1);
             return pow * pow;

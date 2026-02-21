@@ -37,7 +37,9 @@ public class Aviation extends AbstractProvider<BaseProviders> {
 
     /**
      * @return general aviation aircraft.
-     * See also: <a href="https://www.iaopa.eu/what-is-general-aviation">...ICAO defines general aviation operation by exception: those flight activities not involving commercial air transportation or aerial work.</a>
+     * See also:
+     * <a href="https://www.iaopa.eu/what-is-general-aviation">...ICAO defines general aviation operation by exception:
+     * those flight activities not involving commercial air transportation or aerial work.</a>
      */
     public String general() {
         return resolve("aviation.aircraft.general");

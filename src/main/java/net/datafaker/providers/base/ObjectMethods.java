@@ -52,7 +52,9 @@ public class ObjectMethods {
     public static <T> T executeMethodByReturnType(Object object, String returnTypeSimpleName) {
         try {
             Method method = getMethodByReturnType(object, returnTypeSimpleName);
-            if (method == null) return null;
+            if (method == null) {
+                return null;
+            }
             method.setAccessible(true);
             return (T) method.invoke(object);
         } catch (IllegalAccessException | InvocationTargetException e) {

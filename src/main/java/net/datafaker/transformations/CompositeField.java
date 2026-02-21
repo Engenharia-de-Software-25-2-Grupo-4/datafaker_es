@@ -24,9 +24,15 @@ public class CompositeField<MyObject extends AbstractProvider<?>, MyType> extend
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof CompositeField<?, ?> that)) return false;
-        if (!super.equals(o)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof CompositeField<?, ?> that)) {
+            return false;
+        }
+        if (!super.equals(o)) {
+            return false;
+        }
 
         return Objects.equals(name, that.name);
     }

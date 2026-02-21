@@ -26,8 +26,12 @@ public class AbstractProvider<T extends ProviderRegistration> {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof AbstractProvider<?> that)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof AbstractProvider<?> that)) {
+            return false;
+        }
 
         return Objects.equals(faker, that.faker);
     }

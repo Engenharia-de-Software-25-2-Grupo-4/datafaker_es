@@ -3,7 +3,8 @@ package net.datafaker.providers.base;
 import net.datafaker.idnumbers.pt.br.IdNumberGeneratorPtBrUtil;
 
 /**
- * The Brazil National Registry of Legal Entities number (CNPJ) is a company identification number that must be obtained from the Department of Federal Revenue prior to the start of any business activities.
+ * The Brazil National Registry of Legal Entities number (CNPJ) is a company identification number
+ * that must be obtained from the Department of Federal Revenue prior to the start of any business activities.
  *
  * @see <a href="https://en.wikipedia.org/wiki/CNPJ">CNPJ</a>
  * @since 1.1.0

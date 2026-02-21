@@ -48,7 +48,9 @@ public class FakeValues implements FakeValuesInterface {
 
     private Map<String, Object> loadValues() {
         Map<String, Object> result = loadFromUrl();
-        if (result != null) return result;
+        if (result != null) {
+            return result;
+        }
 
         final Locale locale = fakeValuesContext.getLocale();
         final String fileName = fakeValuesContext.getFilename();
@@ -111,7 +113,9 @@ public class FakeValues implements FakeValuesInterface {
     }
 
     private Map<String, Object> readFromStream(InputStream stream) {
-        if (stream == null) return null;
+        if (stream == null) {
+            return null;
+        }
         final Map<String, Object> valuesMap = new Yaml().loadAs(stream, Map.class);
         Map<String, Object> localeBased = getMap(valuesMap, fakeValuesContext.getLocale().getLanguage());
         if (localeBased == null) {
@@ -141,8 +145,12 @@ public class FakeValues implements FakeValuesInterface {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof FakeValues that)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof FakeValues that)) {
+            return false;
+        }
         return Objects.equals(fakeValuesContext, that.fakeValuesContext);
     }
 

@@ -14,9 +14,11 @@ import static net.datafaker.idnumbers.Utils.gender;
 
 /**
  * Implementation based on the definition at
- * <a href="https://www.skatteverket.se/privat/folkbokforing/personnummer.4.3810a01c150939e893f18c29.html">https://www.skatteverket.se/privat/folkbokforing/personnummer.4.3810a01c150939e893f18c29.html</a>
+ * <a href="https://www.skatteverket.se/privat/folkbokforing/personnummer.4.3810a01c150939e893f18c29.html">
+ * https://www.skatteverket.se/privat/folkbokforing/personnummer.4.3810a01c150939e893f18c29.html</a>
  * and the description at
- * <a href="https://en.wikipedia.org/wiki/Personal_identity_number_">https://en.wikipedia.org/wiki/Personal_identity_number_</a>(Sweden)
+ * <a href="https://en.wikipedia.org/wiki/Personal_identity_number_">
+ * https://en.wikipedia.org/wiki/Personal_identity_number_</a> (Sweden)
  */
 public class SwedenIdNumber implements IdNumberGenerator {
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyMMdd");

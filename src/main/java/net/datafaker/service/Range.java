@@ -3,8 +3,8 @@ package net.datafaker.service;
 import java.util.function.Function;
 
 public record Range<T extends Comparable<T>>(Bound<T> from, Bound<T> to) {
-    public enum End {INCLUSIVE, EXCLUSIVE}
-    public record Bound<T>(T value, End end) {}
+    public enum End { INCLUSIVE, EXCLUSIVE }
+    public record Bound<T>(T value, End end) { }
 
     /**
      * A range that contains all values

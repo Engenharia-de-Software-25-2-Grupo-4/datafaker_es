@@ -9,7 +9,9 @@ import static net.datafaker.internal.helper.JavaNames.Transform.TO_UPPER;
 
 public class JavaNames {
     public static String toJavaNames(String string, boolean isMethod) {
-        if (string == null || string.isEmpty()) return string;
+        if (string == null || string.isEmpty()) {
+            return string;
+        }
 
         int length = string.length();
         char[] res = new char[length];

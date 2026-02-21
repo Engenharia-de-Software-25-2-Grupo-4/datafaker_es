@@ -62,7 +62,7 @@ public class FrenchIdNumber implements IdNumberGenerator {
     }
 
     String controlKey(String basePart) {
-        long basePartLong = parseLong(basePart.replace("2A","19").replace("2B","18"));
+        long basePartLong = parseLong(basePart.replace("2A", "19").replace("2B", "18"));
         long controlKey = 97 - (basePartLong % 97);
         return "%02d".formatted(controlKey);
     }

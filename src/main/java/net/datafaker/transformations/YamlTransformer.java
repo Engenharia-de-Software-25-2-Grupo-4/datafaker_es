@@ -63,7 +63,9 @@ public class YamlTransformer<IN> implements Transformer<IN, CharSequence> {
         Set<String> keys = new HashSet<>();
         for (Field<IN, ?> field : fields) {
             String key = field.getName().trim();
-            if (!keys.add(key)) continue;
+            if (!keys.add(key)) {
+                continue;
+            }
             Object value = field.transform(input);
             sb.append(offset).append(key).append(":");
             if (value instanceof Schema) {

@@ -63,7 +63,9 @@ public class SqlTransformer<IN> implements Transformer<IN, CharSequence> {
     }
 
     private boolean isSqlQuoteIdentifierRequiredFor(String name) {
-        if (forceSqlQuoteIdentifierUsage) return true;
+        if (forceSqlQuoteIdentifierUsage) {
+            return true;
+        }
         for (int i = 0; i < name.length(); i++) {
             if (casing == Casing.TO_UPPER && Character.isLowerCase(name.charAt(i))
                 || casing == Casing.TO_LOWER && Character.isUpperCase(name.charAt(i))
@@ -109,7 +111,7 @@ public class SqlTransformer<IN> implements Transformer<IN, CharSequence> {
         StringJoiner result = new StringJoiner(", ");
         for (int i = 0; i < fields.length; i++) {
 
-            if(dialect != null) {
+            if (dialect != null) {
                 String fieldPrefix =
                     dialect.getFieldPrefix(fields[i].getName());
 
@@ -225,7 +227,7 @@ public class SqlTransformer<IN> implements Transformer<IN, CharSequence> {
         for (int k = 0; k < length; k++) {
             if (strValue.charAt(k) == quote) {
                 builder.append('\\').append(quote);
-            }else {
+            } else {
                 builder.append(strValue.charAt(k));
             }
         }
@@ -308,7 +310,9 @@ public class SqlTransformer<IN> implements Transformer<IN, CharSequence> {
     }
 
     private void appendNameToQuery(StringBuilder sb, String name) {
-        if (name == null || name.isEmpty()) return;
+        if (name == null || name.isEmpty()) {
+            return;
+        }
         boolean sqlIdentifierRequired = isSqlQuoteIdentifierRequiredFor(name);
 
         if (sqlIdentifierRequired) {

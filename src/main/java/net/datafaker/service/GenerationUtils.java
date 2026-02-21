@@ -42,7 +42,7 @@ public class GenerationUtils {
         int[] tens  = new int[INT_LIMIT_DIGITS + 2];
         tens[0] = 1;
         for (int i = 1; i < tens.length; i++) {
-            tens[i] = tens[i-1] * 10;
+            tens[i] = tens[i - 1] * 10;
         }
         return tens;
     }

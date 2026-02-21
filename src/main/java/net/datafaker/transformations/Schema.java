@@ -21,8 +21,12 @@ public class Schema<IN, OUT> {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Schema<?, ?> schema)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Schema<?, ?> schema)) {
+            return false;
+        }
 
         return Arrays.equals(fields, schema.fields);
     }

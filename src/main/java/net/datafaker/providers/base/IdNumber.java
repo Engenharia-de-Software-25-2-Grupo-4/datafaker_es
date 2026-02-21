@@ -58,7 +58,7 @@ public class IdNumber extends AbstractProvider<BaseProviders> {
         int minAge,
         int maxAge,
         GenderRequest gender
-    ) {}
+    ) { }
 
     public enum GenderRequest {
         FEMALE, MALE, ANY
@@ -270,7 +270,7 @@ public class IdNumber extends AbstractProvider<BaseProviders> {
      */
     @Deprecated
     public String validGeIDNumber() {
-    	return faker.numerify("###########");
+        return faker.numerify("###########");
     }
 
     @SuppressWarnings("unchecked")
