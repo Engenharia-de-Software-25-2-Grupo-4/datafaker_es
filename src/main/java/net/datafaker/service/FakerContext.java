@@ -62,13 +62,13 @@ public class FakerContext {
      * </ul>
      */
     public FakerContext(Locale locale, RandomService randomService) {
-        this.sLocale = SingletonLocale.get(locale);
+        this.sLocale = SingletonLocale.get(locale == null ? DEFAULT_LOCALE.getLocale() : locale);
         this.randomService = randomService;
         setCurrentLocale(locale);
     }
 
     public void setLocale(Locale locale) {
-        this.sLocale = SingletonLocale.get(locale);
+        this.sLocale = SingletonLocale.get(locale == null ? DEFAULT_LOCALE.getLocale() : locale);
     }
 
     public void setRandomService(RandomService randomService) {
@@ -129,7 +129,9 @@ public class FakerContext {
     }
 
     public final void setCurrentLocale(Locale locale) {
-        Objects.requireNonNull(locale);
+        if (locale == null) {
+            locale = DEFAULT_LOCALE.getLocale();
+        }
         this.sLocale = normalizeLocale(SingletonLocale.get(locale));
         if (LOCALE_2_LOCALES_CHAIN.containsKey(this.sLocale)) {
             return;
