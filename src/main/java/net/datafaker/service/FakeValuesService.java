@@ -558,7 +558,7 @@ public class FakeValuesService {
         Field<String, String>[] fields = new Field[columnExpressions.length >> 1];
         for (int i = 0; i < columnExpressions.length; i += 2) {
             final int index = i;
-            fields[i >> 1] = Field.field(columnExpressions[index], () -> columnExpressions[index + 1]);
+            fields[i >> 1] = field(columnExpressions[index], () -> columnExpressions[index + 1]);
         }
         Schema<String, String> schema = Schema.of(fields);
         return CsvTransformer.<String>builder().separator(delimiter).quote(quote).header(withHeader)

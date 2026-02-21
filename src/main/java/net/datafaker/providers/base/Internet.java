@@ -607,7 +607,7 @@ public class Internet extends AbstractProvider<BaseProviders> {
         }
 
         private static UserAgent any(BaseProviders faker) {
-            UserAgent[] agents = UserAgent.values();
+            UserAgent[] agents = values();
             int randomIndex = (int) (faker.random().nextDouble() * agents.length);
             return agents[randomIndex];
         }
@@ -648,7 +648,7 @@ public class Internet extends AbstractProvider<BaseProviders> {
         }
 
         private static BotUserAgent any(BaseProviders faker) {
-            BotUserAgent[] agents = BotUserAgent.values();
+            BotUserAgent[] agents = values();
             int randomIndex = (int) (faker.random().nextDouble() * agents.length);
             return agents[randomIndex];
         }

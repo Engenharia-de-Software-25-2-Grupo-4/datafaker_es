@@ -10,5 +10,5 @@ public enum Casing {
     /** Identifiers are converted to lower-case. */
     TO_LOWER;
 
-    public static final Casing DEFAULT_CASING = Casing.TO_UPPER;
+    public static final Casing DEFAULT_CASING = TO_UPPER;
 }

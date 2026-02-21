@@ -97,10 +97,10 @@ public class Text extends AbstractProvider<BaseProviders> {
         Text.TextRuleConfig config = configMap.computeIfAbsent(pojo, (x) -> {
             TextSymbolsBuilder builder =
                 TextSymbolsBuilder.builder()
-                    .with(Text.EN_LOWERCASE);
-            if (includeUppercase) builder = builder.with(Text.EN_UPPERCASE, 1);
-            if (includeSpecial) builder = builder.with(Text.DEFAULT_SPECIAL, 1);
-            if (includeDigit) builder = builder.with(Text.DIGITS, 1);
+                    .with(EN_LOWERCASE);
+            if (includeUppercase) builder = builder.with(EN_UPPERCASE, 1);
+            if (includeSpecial) builder = builder.with(DEFAULT_SPECIAL, 1);
+            if (includeDigit) builder = builder.with(DIGITS, 1);
 
             return builder.len(len).throwIfLengthSmall(true).build();
         });
