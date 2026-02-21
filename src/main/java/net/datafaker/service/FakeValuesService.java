@@ -3,7 +3,6 @@ package net.datafaker.service;
 import com.github.curiousoddman.rgxgen.RgxGen;
 import net.datafaker.internal.helper.CopyOnWriteMap;
 import net.datafaker.internal.helper.SingletonLocale;
-import net.datafaker.internal.helper.WordUtils;
 import net.datafaker.providers.base.AbstractProvider;
 import net.datafaker.providers.base.Address;
 import net.datafaker.providers.base.BaseFaker;
@@ -16,16 +15,13 @@ import net.datafaker.transformations.JsonTransformer;
 import net.datafaker.transformations.Schema;
 import net.datafaker.transformations.SimpleField;
 
-import java.io.IOException;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.net.MalformedURLException;
 import java.net.URL;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,7 +37,6 @@ import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptyMap;
@@ -49,7 +44,6 @@ import static java.util.Locale.ROOT;
 import static java.util.Objects.requireNonNull;
 import static java.util.logging.Level.FINE;
 import static java.util.logging.Level.SEVERE;
-import static net.datafaker.internal.helper.JavaNames.toJavaNames;
 import static net.datafaker.transformations.Field.field;
 
 public class FakeValuesService {
@@ -57,10 +51,15 @@ public class FakeValuesService {
     private static final char[] DIGITS = "0123456789".toCharArray();
     private static final String[] EMPTY_ARRAY = new String[0];
     private static final Logger LOG = Logger.getLogger(FakeValuesService.class.getName());
-    public static final Supplier<Map<String, Object>> MAP_STRING_OBJECT_SUPPLIER = () -> new CopyOnWriteMap<>(() -> new WeakHashMap<>());
-    public static final Supplier<Map<String, String>> MAP_STRING_STRING_SUPPLIER = () -> new CopyOnWriteMap<>(() -> new WeakHashMap<>());
+    public static final Supplier<Map<String, Object>> MAP_STRING_OBJECT_SUPPLIER = CacheManager.MAP_STRING_OBJECT_SUPPLIER;
+    public static final Supplier<Map<String, String>> MAP_STRING_STRING_SUPPLIER = CacheManager.MAP_STRING_STRING_SUPPLIER;
 
-    private final Map<SingletonLocale, FakeValuesInterface> fakeValuesInterfaceMap = new CopyOnWriteMap<>(IdentityHashMap::new);
+    private final CacheManager cacheManager = new CacheManager();
+    private final YamlDataRepository yamlDataRepository = new YamlDataRepository(cacheManager);
+    private final StringFormatter stringFormatter = new StringFormatter(cacheManager);
+    private final ExpressionEngine expressionEngine = new ExpressionEngine(this, cacheManager);
+
+    private final Map<SingletonLocale, FakeValuesInterface> fakeValuesInterfaceMap = cacheManager.fakeValuesInterfaceMap();
     public static final SingletonLocale DEFAULT_LOCALE = SingletonLocale.get(Locale.ENGLISH);
 
     private static final Map<Class<?>, Map<String, Collection<Method>>> CLASS_2_METHODS_CACHE = new CopyOnWriteMap<>(IdentityHashMap::new);
@@ -68,13 +67,13 @@ public class FakeValuesService {
 
     private static final JsonTransformer<Object> JSON_TRANSFORMER = JsonTransformer.builder().build();
 
-    private final Map<String, RgxGen> expression2generex = new CopyOnWriteMap<>(WeakHashMap::new);
-    private final CopyOnWriteMap<SingletonLocale, Map<String, String>> key2Expression = new CopyOnWriteMap<>(IdentityHashMap::new);
+    private final Map<String, RgxGen> expression2generex = cacheManager.expression2generex();
+    private final CopyOnWriteMap<SingletonLocale, Map<String, String>> key2Expression = cacheManager.key2Expression();
     private static final Map<String, String[]> ARGS_2_SPLITTED_ARGS = new CopyOnWriteMap<>(WeakHashMap::new);
 
     private static final Map<String, String[]> KEY_2_SPLITTED_KEY = new CopyOnWriteMap<>(WeakHashMap::new);
 
-    private final CopyOnWriteMap<SingletonLocale, Map<String, Object>> key2fetchedObject = new CopyOnWriteMap<>(IdentityHashMap::new);
+    private final CopyOnWriteMap<SingletonLocale, Map<String, Object>> key2fetchedObject = cacheManager.key2FetchedObject();
 
     private static final Map<String, String> NAME_2_YAML = new CopyOnWriteMap<>(WeakHashMap::new);
 
@@ -85,9 +84,7 @@ public class FakeValuesService {
 
     private final Map<RegExpContext, ValueResolver> REGEXP2SUPPLIER_MAP = new CopyOnWriteMap<>(HashMap::new);
     public void updateFakeValuesInterfaceMap(List<SingletonLocale> locales) {
-        for (final SingletonLocale l : locales) {
-            fakeValuesInterfaceMap.computeIfAbsent(l, this::getCachedFakeValue);
-        }
+        yamlDataRepository.updateFakeValuesInterfaceMap(locales);
     }
 
     private FakeValuesInterface getCachedFakeValue(SingletonLocale locale) {
@@ -106,15 +103,7 @@ public class FakeValuesService {
      * @throws IllegalArgumentException in case of invalid path
      */
     public void addPath(Locale locale, Path path) {
-        requireNonNull(locale);
-        if (path == null || Files.notExists(path) || Files.isDirectory(path) || !Files.isReadable(path)) {
-            throw new IllegalArgumentException("Path should be an existing readable file: \"%s\"".formatted(path));
-        }
-        try {
-            addUrl(locale, path.toUri().toURL());
-        } catch (MalformedURLException e) {
-            throw new IllegalArgumentException("Failed to read \"%s\"".formatted(path), e);
-        }
+        yamlDataRepository.addPath(locale, path);
     }
 
     /**
@@ -125,46 +114,21 @@ public class FakeValuesService {
      * @throws IllegalArgumentException in case of invalid url
      */
     public void addUrl(Locale locale, URL url) {
-        requireNonNull(locale);
-        if (url == null) {
-            throw new IllegalArgumentException("url should be an existing readable file");
-        }
-        final FakeValues fakeValues = FakeValues.of(FakeValuesContext.of(locale, url));
-        final SingletonLocale sLocale = SingletonLocale.get(locale);
-        fakeValuesInterfaceMap.merge(sLocale, fakeValues,
-            (prevValue, newValue) -> {
-                FakeValuesGrouping fvg = new FakeValuesGrouping();
-                fvg.add(prevValue);
-                fvg.add(newValue);
-                return fvg;
-            });
+        yamlDataRepository.addUrl(locale, url);
     }
 
     /**
      * Fetch a random value from an array item specified by the key
      */
     public Object fetch(String key, FakerContext context) {
-        List<?> valuesArray = null;
-        final Object o = fetchObject(key, context);
-        if (o instanceof List) {
-            valuesArray = (List<?>) o;
-            final int size = valuesArray.size();
-            if (size == 0) {
-                return null;
-            }
-            if (size == 1) {
-                return valuesArray.get(0);
-            }
-        }
-        return valuesArray == null
-            ? null : valuesArray.get(context.getRandomService().nextInt(valuesArray.size()));
+        return yamlDataRepository.fetch(key, context);
     }
 
     /**
      * Same as {@link #fetch(String, FakerContext)} but casts the result to a String
      */
     public String fetchString(String key, FakerContext context) {
-        return (String) fetch(key, context);
+        return yamlDataRepository.fetchString(key, context);
     }
 
     private class SafeFetchResolver implements ValueResolver {
@@ -205,24 +169,7 @@ public class FakeValuesService {
      */
     @SuppressWarnings("unchecked")
     public String safeFetch(String key, FakerContext context, String defaultIfNull) {
-        Object o = fetchObject(key, context);
-        String str;
-        if (o == null) {
-            return defaultIfNull;
-        }
-        if (o instanceof List) {
-            final List<String> values = (List<String>) o;
-            final int size = values.size();
-            return switch (size) {
-                case 0 -> defaultIfNull;
-                case 1 -> values.get(0);
-                default -> values.get(context.getRandomService().nextInt(size));
-            };
-        } else if (isSlashDelimitedRegex(str = o.toString())) {
-            return "#{regexify '%s'}".formatted(trimRegexSlashes(str));
-        } else {
-            return (String) o;
-        }
+        return yamlDataRepository.safeFetch(key, context, defaultIfNull);
     }
 
     /**
@@ -233,92 +180,7 @@ public class FakeValuesService {
      */
     @SuppressWarnings("unchecked")
     public <T> T fetchObject(String key, FakerContext context) {
-        Object result = null;
-        final List<SingletonLocale> localeChain = context.getLocaleChain();
-        final boolean hasMoreThanOneLocales = localeChain.size() > 1;
-        for (SingletonLocale sLocale : localeChain) {
-            // exclude default locale from cache checks
-            if (sLocale == DEFAULT_LOCALE && hasMoreThanOneLocales) {
-                continue;
-            }
-            Map<String, Object> stringObjectMap = key2fetchedObject.get(sLocale);
-            if (stringObjectMap != null && (result = stringObjectMap.get(key)) != null) {
-                return (T) result;
-            }
-        }
-
-        String[] path = split(key);
-        SingletonLocale local2Add = null;
-        path[0] = path[0].toLowerCase(ROOT);
-        for (SingletonLocale sLocale : localeChain) {
-            Object currentValue = fakeValuesInterfaceMap.get(sLocale);
-            for (int p = 0; currentValue != null && p < path.length; p++) {
-                String currentPath = path[p];
-                if (currentValue instanceof Map) {
-                    currentValue = ((Map<?, ?>) currentValue).get(currentPath);
-                } else {
-                    currentValue = ((FakeValuesInterface) currentValue).get(currentPath);
-                }
-            }
-            result = currentValue;
-            if (result != null) {
-                local2Add = sLocale;
-                break;
-            }
-        }
-        if (local2Add != null) {
-            Object valueToCache = result;
-            Object curResult = key2fetchedObject.getOrDefault(local2Add, emptyMap()).get(key);
-            if (curResult != null) {
-                return (T) result; // Strange... Why return result, not curResult?
-            }
-            key2fetchedObject
-                .computeIfAbsent(local2Add, (__) -> MAP_STRING_OBJECT_SUPPLIER.get())
-                .computeIfAbsent(key, (__) -> valueToCache);
-        }
-        if (result instanceof List list) {
-            for (int i = 0; i < list.size(); i++) {
-                Object item = list.get(i);
-                if (!(item instanceof String itemStr)) {
-                    break;
-                }
-                final int itemStrLength = itemStr.length();
-                if (itemStrLength < 2) {
-                    break;
-                }
-                int j = 0;
-                StringBuilder sb = null;
-                int start = 0;
-                while (j < itemStrLength) {
-                    char c;
-                    while (j < itemStrLength - 2 && (itemStr.charAt(j) != '#' || itemStr.charAt(j + 1) != '{')) {
-                        j++;
-                    }
-                    int startWord = j + 2;
-                    boolean letterOrDigitOnly = true;
-                    j = startWord;
-                    while (j < itemStrLength && (c = itemStr.charAt(j)) != '}') {
-                        letterOrDigitOnly &= Character.isLetter(c) || Character.isDigit(c) || c == '_';
-                        j++;
-                    }
-                    if (start < itemStrLength && startWord < itemStrLength && letterOrDigitOnly) {
-                        if (sb == null) {
-                            sb = new StringBuilder();
-                        }
-                        sb.append(itemStr, start, startWord);
-                        sb.append(WordUtils.capitalize(path[0])).append(".").append(toJavaNames(itemStr.substring(startWord, j), true)).append("}");
-                        start = j + 1;
-                    }
-                }
-                if (sb != null) {
-                    if (start < itemStrLength) {
-                        sb.append(itemStr, start, itemStrLength);
-                    }
-                    list.set(i, sb.toString());
-                }
-            }
-        }
-        return (T) result;
+        return yamlDataRepository.fetchObject(key, context);
     }
 
     private String[] split(String string) {
@@ -356,7 +218,7 @@ public class FakeValuesService {
      * For example, the string "ABC##EFG" could be replaced with a string like "ABC99EFG".
      */
     public String numerify(String numberString, FakerContext context) {
-        return bothify(numberString, context, false, true, false);
+        return stringFormatter.numerify(numberString, context);
     }
 
     /**
@@ -364,7 +226,7 @@ public class FakeValuesService {
      * over the incoming string.
      */
     public String bothify(String string, FakerContext context) {
-        return bothify(string, context, false);
+        return stringFormatter.bothify(string, context);
     }
 
     /**
@@ -372,69 +234,25 @@ public class FakeValuesService {
      * over the incoming string.
      */
     public String bothify(String input, FakerContext context, boolean isUpper) {
-        return bothify(input, context, isUpper, true, true);
+        return stringFormatter.bothify(input, context, isUpper);
     }
 
     private String bothify(String input, FakerContext context, boolean isUpper, boolean numerify, boolean letterify) {
-        final int baseChar = isUpper ? 'A' : 'a';
-        boolean changed = false;
-        final char[] res = input.toCharArray();
-        RandomService randomService = context.getRandomService();
-        for (int i = 0; i < res.length; i++) {
-            switch (res[i]) {
-                case '#' -> {
-                    if (numerify) {
-                        changed = true;
-                        i += GenerationUtils.generateAndSetNumber(i, res, res[i], randomService) - 1;
-                    }
-                }
-                case 'Ø' -> {
-                    if (numerify) {
-                        changed = true;
-                        res[i] = DIGITS[randomService.nextInt(1, 9)];
-                    }
-                }
-                case '?' -> {
-                    if (letterify) {
-                        changed = true;
-                        res[i] = (char) (baseChar + randomService.nextInt(26)); // a-z
-                    }
-                }
-                default -> {
-                }
-            }
-        }
-
-        return changed ? String.valueOf(res) : input;
+        return stringFormatter.bothify(input, context, isUpper);
     }
 
     /**
      * Generates a String that matches the given regular expression.
      */
     public String regexify(String regex, FakerContext context) {
-        RgxGen rgxGen = expression2generex.computeIfAbsent(regex, (__) -> RgxGen.parse(regex));
-        return rgxGen.generate(context.getRandomService().getRandomInternal());
+        return stringFormatter.regexify(regex, context);
     }
 
     /**
      * Generates a String by example. The output string will have the same pattern as the input string.
      */
     public String examplify(String example, FakerContext context) {
-        if (example == null) {
-            return null;
-        }
-        final char[] chars = example.toCharArray();
-
-        for (int i = 0; i < chars.length; i++) {
-            if (Character.isLetter(chars[i])) {
-                chars[i] = letterify("?", context, Character.isUpperCase(chars[i])).charAt(0);
-            } else if (Character.isDigit(chars[i])) {
-                chars[i] = DIGITS[context.getRandomService().nextInt(10)];
-            }
-        }
-
-        return String.valueOf(chars);
-
+        return stringFormatter.examplify(example, context);
     }
 
     /**
@@ -444,7 +262,7 @@ public class FakeValuesService {
      * For example, the string "12??34" could be replaced with a string like "12AB34".
      */
     public String letterify(String letterString, FakerContext context) {
-        return this.letterify(letterString, context, false);
+        return stringFormatter.letterify(letterString, context);
     }
 
     /**
@@ -454,7 +272,7 @@ public class FakeValuesService {
      * For example, the string "12??34" could be replaced with a string like "12AB34".
      */
     public String letterify(String letterString, FakerContext context, boolean isUpper) {
-        return bothify(letterString, context, isUpper, false, true);
+        return stringFormatter.letterify(letterString, context, isUpper);
     }
 
     /**
@@ -462,7 +280,7 @@ public class FakeValuesService {
      * characters from options
      */
     public String templatify(String letterString, char char2replace, FakerContext context, String... options) {
-        return templatify(letterString, Map.of(char2replace, options), context);
+        return stringFormatter.templatify(letterString, char2replace, context, options);
     }
 
     /**
@@ -470,18 +288,7 @@ public class FakeValuesService {
      * characters from corresponding optionsMap.values()
      */
     public String templatify(String letterString, Map<Character, String[]> optionsMap, FakerContext context) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < letterString.length(); i++) {
-            final char key = letterString.charAt(i);
-            if (optionsMap.containsKey(key)) {
-                final String[] options = optionsMap.get(key);
-                requireNonNull(options, "Array with available options should be non null");
-                sb.append(options[context.getRandomService().nextInt(options.length)]);
-            } else {
-                sb.append(key);
-            }
-        }
-        return sb.toString();
+        return stringFormatter.templatify(letterString, optionsMap, context);
     }
 
     /**
@@ -492,11 +299,11 @@ public class FakeValuesService {
      * #{Person.hello_someone} will result in a method call to person.helloSomeone();
      */
     public String resolve(String key, Object current, BaseFaker root, FakerContext context) {
-        return resolve(key, current, root, () -> key + " resulted in null expression", context);
+        return expressionEngine.resolve(key, current, root, () -> key + " resulted in null expression", context);
     }
 
     public String resolve(String key, AbstractProvider<?> provider, FakerContext context) {
-        return resolve(key, provider, provider.getFaker(), () -> key + " resulted in null expression", context);
+        return expressionEngine.resolve(key, provider, provider.getFaker(), () -> key + " resulted in null expression", context);
     }
 
     /**
@@ -507,40 +314,21 @@ public class FakeValuesService {
      * #{Person.hello_someone} will result in a method call to person.helloSomeone();
      */
     public String resolve(String key, Object current, final ProviderRegistration root, Supplier<String> exceptionMessage, FakerContext context) {
-        String expression;
-        if (root == null) {
-            expression = key2Expression
-                .computeIfAbsent(context.getSingletonLocale(), (__) -> MAP_STRING_STRING_SUPPLIER.get())
-                .computeIfAbsent(key, (__) -> safeFetch(key, context, null));
-        } else {
-            expression = safeFetch(key, context, null);
-        }
-
-        if (expression == null) {
-            throw new RuntimeException(exceptionMessage.get());
-        }
-
-        return resolveExpression(expression, current, root, context);
+        return expressionEngine.resolve(key, current, root, exceptionMessage, context);
     }
 
     /**
      * Resolves an expression using the current faker.
      */
     public String expression(String expression, BaseFaker faker, FakerContext context) {
-        return resolveExpression(expression, null, faker, context);
+        return expressionEngine.expression(expression, faker, context);
     }
 
     /**
      * Resolves an expression in file using the current faker.
      */
     public String fileExpression(Path path, BaseFaker faker, FakerContext context) {
-        try {
-            return Files.readAllLines(path)
-                .stream().map(t -> expression(t, faker, context))
-                .collect(Collectors.joining(System.lineSeparator()));
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to read \"%s\"".formatted(path), e);
-        }
+        return expressionEngine.fileExpression(path, faker, context);
     }
 
     /**
@@ -622,6 +410,10 @@ public class FakeValuesService {
      * Recursive templates are supported.  if "#{x}" resolves to "#{Address.streetName}" then "#{x}" resolves to
      * {@link BaseFaker#address()}'s {@link Address#streetName()}.
      */
+    String resolveExpressionInternal(String expression, Object current, ProviderRegistration root, FakerContext context) {
+        return resolveExpression(expression, current, root, context);
+    }
+
     protected String resolveExpression(String expression, Object current, ProviderRegistration root, FakerContext context) {
         // indexOf(<String>) is faster than indexOf(<char>) since it has jvm intrinsic
         if (!expression.contains("}")) {
