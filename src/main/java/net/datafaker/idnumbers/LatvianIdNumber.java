@@ -8,7 +8,8 @@ import net.datafaker.providers.base.PersonIdNumber.Gender;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-import static net.datafaker.idnumbers.Utils.*;
+import static net.datafaker.idnumbers.Utils.birthday;
+import static net.datafaker.idnumbers.Utils.gender;
 
 /**
  * Latvian personal identification number

@@ -51,9 +51,9 @@ public class ChineseIdNumber implements IdNumberGenerator {
         }
 
         fillBirthday(res, locLength, birthday);
-        res[locLength + dayLength] = (char)('0' + rand.nextInt(10));
-        res[locLength + dayLength + 1] = (char)('0' + rand.nextInt(10));
-        res[locLength + dayLength + 2] = (char)('0' + rand.nextInt(10));
+        res[locLength + dayLength] = (char) ('0' + rand.nextInt(10));
+        res[locLength + dayLength + 1] = (char) ('0' + rand.nextInt(10));
+        res[locLength + dayLength + 2] = (char) ('0' + rand.nextInt(10));
         return new PersonIdNumber(idNumber(res), birthday, gender(faker, request));
     }
 
@@ -86,14 +86,14 @@ public class ChineseIdNumber implements IdNumberGenerator {
         int year = birthday.getYear();
         int month = birthday.getMonthValue();
         int day = birthday.getDayOfMonth();
-        res[offset] = (char)('0' + year / 1000);
-        res[offset + 1] = (char)('0' + year % 1000 / 100);
-        res[offset + 2] = (char)('0' + year % 100 / 10);
-        res[offset + 3] = (char)('0' + year % 10);
-        res[offset + 4] = (char)('0' + month / 10);
-        res[offset + 5] = (char)('0' + month % 10);
-        res[offset + 6] = (char)('0' + day / 10);
-        res[offset + 7] = (char)('0' + day % 10);
+        res[offset] = (char) ('0' + year / 1000);
+        res[offset + 1] = (char) ('0' + year % 1000 / 100);
+        res[offset + 2] = (char) ('0' + year % 100 / 10);
+        res[offset + 3] = (char) ('0' + year % 10);
+        res[offset + 4] = (char) ('0' + month / 10);
+        res[offset + 5] = (char) ('0' + month % 10);
+        res[offset + 6] = (char) ('0' + day / 10);
+        res[offset + 7] = (char) ('0' + day % 10);
     }
 
     @Override

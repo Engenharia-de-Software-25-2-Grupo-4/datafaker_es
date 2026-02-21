@@ -45,7 +45,7 @@ public class SwedenIdNumber implements IdNumberGenerator {
         return new PersonIdNumber(idNumber, birthday, gender(f, request));
     }
 
-    private String generateSymbol(LocalDate date){
+    private String generateSymbol(LocalDate date) {
         return isYearOver100YearsAgo(date.toString().substring(0, 4), LocalDate.now()) ? "+" : "-";
     }
 

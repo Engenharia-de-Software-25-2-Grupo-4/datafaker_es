@@ -79,8 +79,8 @@ public class Barcode extends AbstractProvider<BaseProviders> {
         return firstPart * product + checkDigit;
     }
 
-    private int calculateVar(int length, int odd, int even){
-        return switch(length) {
+    private int calculateVar(int length, int odd, int even) {
+        return switch (length) {
             case 13 -> odd + even + (even << 1);
             case 8, 12, 14 -> odd + even + (odd << 1);
             default -> 0;

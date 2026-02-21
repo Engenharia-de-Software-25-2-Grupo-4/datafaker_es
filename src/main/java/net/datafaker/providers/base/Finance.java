@@ -91,7 +91,11 @@ public class Finance extends AbstractProvider<BaseProviders> {
         for (int i = 0; i < template.length(); i++) {
             final char c = template.charAt(i);
             switch (c) {
-                case '/', '\\' -> {if (!res.isEmpty() && i != template.length() - 1) {res.append(' ');}}
+                case '/', '\\' -> {
+                    if (!res.isEmpty() && i != template.length() - 1) {
+                        res.append(' ');
+                    }
+                }
                 case 'L' -> res.append(luhnDigit);
                 default -> res.append(c);
             }

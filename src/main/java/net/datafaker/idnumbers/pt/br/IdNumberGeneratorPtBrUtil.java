@@ -62,7 +62,7 @@ public final class IdNumberGeneratorPtBrUtil {
         if (valid) {
             char[] partial = new char[9];
             for (int i = 0; i < 9; i++) {
-                partial[i] = (char)('0' + faker.random().nextInt(9));
+                partial[i] = (char) ('0' + faker.random().nextInt(9));
             }
             cpf = String.valueOf(partial);
 
@@ -137,9 +137,10 @@ public final class IdNumberGeneratorPtBrUtil {
 
     private static int digit(int verifyingDigit) {
         int remainder = verifyingDigit % 11;
-        if (remainder == 0 || remainder == 1)
+        if (remainder == 0 || remainder == 1) {
             return 0;
-        else
+        } else {
             return 11 - remainder;
+        }
     }
 }

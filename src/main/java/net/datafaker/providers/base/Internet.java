@@ -326,10 +326,12 @@ public class Internet extends AbstractProvider<BaseProviders> {
      * @return a port number within given range
      */
     public int port(int from, int to) {
-        if (from < MIN_PORT_NUMBER)
+        if (from < MIN_PORT_NUMBER) {
             throw new IllegalArgumentException("Port number %s cannot be less than %s".formatted(from, MIN_PORT_NUMBER));
-        if (to > MAX_PORT_NUMBER)
+        }
+        if (to > MAX_PORT_NUMBER) {
             throw new IllegalArgumentException("Port number %s cannot be greater than %s".formatted(to, MAX_PORT_NUMBER));
+        }
         return faker.random().nextInt(from, to);
     }
 

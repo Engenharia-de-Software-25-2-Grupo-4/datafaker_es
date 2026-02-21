@@ -207,7 +207,9 @@ public class FakeValuesService {
     public String safeFetch(String key, FakerContext context, String defaultIfNull) {
         Object o = fetchObject(key, context);
         String str;
-        if (o == null) return defaultIfNull;
+        if (o == null) {
+            return defaultIfNull;
+        }
         if (o instanceof List) {
             final List<String> values = (List<String>) o;
             final int size = values.size();
@@ -289,7 +291,9 @@ public class FakeValuesService {
                 int start = 0;
                 while (j < itemStrLength) {
                     char c;
-                    while (j < itemStrLength - 2 && (itemStr.charAt(j) != '#' || itemStr.charAt(j + 1) != '{')) j++;
+                    while (j < itemStrLength - 2 && (itemStr.charAt(j) != '#' || itemStr.charAt(j + 1) != '{')) {
+                        j++;
+                    }
                     int startWord = j + 2;
                     boolean letterOrDigitOnly = true;
                     j = startWord;
@@ -297,7 +301,7 @@ public class FakeValuesService {
                         letterOrDigitOnly &= Character.isLetter(c) || Character.isDigit(c) || c == '_';
                         j++;
                     }
-                    if (start < itemStrLength&&  startWord < itemStrLength && letterOrDigitOnly) {
+                    if (start < itemStrLength && startWord < itemStrLength && letterOrDigitOnly) {
                         if (sb == null) {
                             sb = new StringBuilder();
                         }
@@ -643,9 +647,13 @@ public class FakeValuesService {
             } else {
                 int j = 0;
                 final int length = expr.length();
-                while (j < length && !Character.isWhitespace(expr.charAt(j))) j++;
+                while (j < length && !Character.isWhitespace(expr.charAt(j))) {
+                    j++;
+                }
                 String directive = expr.substring(0, j);
-                while (j < length && Character.isWhitespace(expr.charAt(j))) j++;
+                while (j < length && Character.isWhitespace(expr.charAt(j))) {
+                    j++;
+                }
                 final String arguments = j == length ? "" : expr.substring(j);
                 final String[] args = splitArguments(arguments);
                 resolved = resExp(directive, args, current, root, context, regExpContext);

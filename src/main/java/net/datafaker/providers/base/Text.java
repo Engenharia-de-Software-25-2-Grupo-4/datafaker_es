@@ -98,9 +98,15 @@ public class Text extends AbstractProvider<BaseProviders> {
             TextSymbolsBuilder builder =
                 TextSymbolsBuilder.builder()
                     .with(EN_LOWERCASE);
-            if (includeUppercase) builder = builder.with(EN_UPPERCASE, 1);
-            if (includeSpecial) builder = builder.with(DEFAULT_SPECIAL, 1);
-            if (includeDigit) builder = builder.with(DIGITS, 1);
+            if (includeUppercase) {
+                builder = builder.with(EN_UPPERCASE, 1);
+            }
+            if (includeSpecial) {
+                builder = builder.with(DEFAULT_SPECIAL, 1);
+            }
+            if (includeDigit) {
+                builder = builder.with(DIGITS, 1);
+            }
 
             return builder.len(len).throwIfLengthSmall(true).build();
         });
@@ -258,7 +264,9 @@ public class Text extends AbstractProvider<BaseProviders> {
                         numberOfRequired++;
                         required[j]--;
                     }
-                    if (idx == buffer.length) break;
+                    if (idx == buffer.length) {
+                        break;
+                    }
                 }
             } else {
                 int index = faker.random().nextInt(required.length);
@@ -288,7 +296,9 @@ public class Text extends AbstractProvider<BaseProviders> {
                         numberOfRequired++;
                         required[j]--;
                     }
-                    if (idx == buffer.length) break;
+                    if (idx == buffer.length) {
+                        break;
+                    }
                 }
             } else {
                 int index = (char) bytes[bytesCounter++] % textRuleConfig.textKeys.length;
