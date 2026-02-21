@@ -10,7 +10,6 @@ import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.text.Normalizer;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -132,19 +131,13 @@ public class Internet extends AbstractProvider<BaseProviders> {
         String[] parts = stripAccents(name).split(" ");
 
         Object prefixObj = faker.fakeValuesService().fetchObject("name.prefix", faker.getContext());
-        final List<String> prefixList = (prefixObj instanceof List<?> list
-                && list.stream().allMatch(String.class::isInstance))
-                        ? list.stream().map(String.class::cast).toList()
-                        : Collections.emptyList();
+        final List<String> prefixList = NameAffixResolver.safeStringList(prefixObj);
         if (prefixList.contains(parts[0])) {
             parts = Arrays.copyOfRange(parts, 1, parts.length);
         }
 
         Object suffixObj = faker.fakeValuesService().fetchObject("name.suffix", faker.getContext());
-        final List<String> suffixList = (suffixObj instanceof List<?> list
-                && list.stream().allMatch(String.class::isInstance))
-                        ? list.stream().map(String.class::cast).toList()
-                        : Collections.emptyList();
+        final List<String> suffixList = NameAffixResolver.safeStringList(suffixObj);
         if (suffixList.contains(parts[parts.length - 1])) {
             parts = Arrays.copyOfRange(parts, 0, parts.length - 1);
         }

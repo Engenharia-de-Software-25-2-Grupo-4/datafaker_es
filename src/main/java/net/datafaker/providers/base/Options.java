@@ -1,11 +1,10 @@
 package net.datafaker.providers.base;
 
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * @since 0.8.0
@@ -72,26 +71,7 @@ public class Options extends AbstractProvider<BaseProviders> {
      * If size is larger than a unique set from options then all options will be returned.
      */
     public final <E> Set<E> subset(int size, E... options) {
-        if (size < 0) {
-            throw new IllegalArgumentException("size should be not negative: " + size);
-        }
-        if (size == 0) {
-            return Collections.emptySet();
-        }
-        List<E> opts = Stream.of(options).distinct().collect(Collectors.toList());
-        if (size >= opts.size()) {
-            return new HashSet<>(opts);
-        }
-        int i = 0;
-        Set<E> set = new HashSet<>();
-        while (i < size) {
-            int randomIndex = faker.random().nextInt(opts.size());
-            set.add(opts.get(randomIndex));
-            opts.remove(randomIndex);
-            i++;
-        }
-
-        return set;
+        return subsetDistinct(size, List.copyOf(new LinkedHashSet<>(List.of(options))));
     }
 
     /**
@@ -115,18 +95,22 @@ public class Options extends AbstractProvider<BaseProviders> {
      * If size is larger than a unique set from options then all options will be returned.
      */
     public final Set<String> subset(int size, String... options) {
+        return subsetDistinct(size, List.copyOf(new LinkedHashSet<>(List.of(options))));
+    }
+
+    private <E> Set<E> subsetDistinct(int size, List<E> distinctOptions) {
         if (size < 0) {
             throw new IllegalArgumentException("size should be not negative: " + size);
         }
         if (size == 0) {
             return Collections.emptySet();
         }
-        List<String> opts = Stream.of(options).distinct().collect(Collectors.toList());
-        if (size >= opts.size()) {
-            return new HashSet<>(opts);
+        if (size >= distinctOptions.size()) {
+            return new HashSet<>(distinctOptions);
         }
+        List<E> opts = new java.util.ArrayList<>(distinctOptions);
         int i = 0;
-        Set<String> set = new HashSet<>();
+        Set<E> set = new HashSet<>();
         while (i < size) {
             int randomIndex = faker.random().nextInt(opts.size());
             set.add(opts.get(randomIndex));

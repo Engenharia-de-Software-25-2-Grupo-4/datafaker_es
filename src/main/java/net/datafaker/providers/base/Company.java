@@ -3,10 +3,7 @@ package net.datafaker.providers.base;
 import net.datafaker.internal.helper.FakerIDN;
 import net.datafaker.internal.helper.LazyEvaluated;
 
-import java.util.Collection;
 import java.util.List;
-
-import static java.util.stream.Collectors.joining;
 
 /**
  * @since 0.8.0
@@ -41,7 +38,7 @@ public class Company extends AbstractProvider<BaseProviders> {
 
     private List<String> loadBuzzwords() {
         List<List<String>> buzzwordLists = faker.fakeValuesService().fetchObject("company.buzzwords", faker.getContext());
-        return buzzwordLists.stream().flatMap(Collection::stream).toList();
+        return CompanyPhraseComposer.flatten(buzzwordLists);
     }
 
     /**
@@ -92,8 +89,6 @@ public class Company extends AbstractProvider<BaseProviders> {
     }
 
     private String joinSampleOfEachList(List<List<String>> listOfLists) {
-        return listOfLists.stream()
-            .map(list -> faker.options().nextElement(list))
-            .collect(joining(" "));
+        return CompanyPhraseComposer.joinRandomFromEachList(faker, listOfLists);
     }
 }

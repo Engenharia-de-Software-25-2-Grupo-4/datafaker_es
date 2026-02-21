@@ -13,26 +13,21 @@ import net.datafaker.idnumbers.SouthAfricanIdNumber;
 import net.datafaker.idnumbers.SwedenIdNumber;
 import net.datafaker.idnumbers.ChineseIdNumber;
 
-import java.lang.reflect.InvocationTargetException;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @since 0.8.0
  */
 public class IdNumber extends AbstractProvider<BaseProviders> {
-
-    private final Map<Class<? extends IdNumberGenerator>, IdNumberGenerator> providers = new ConcurrentHashMap<>();
-    private final Map<String, IdNumberGenerator> countryProviders = new ConcurrentHashMap<>();
+    private final IdNumberProviderRegistry registry = new IdNumberProviderRegistry();
 
     protected IdNumber(BaseProviders faker) {
         super(faker);
         List<IdNumberGenerator> idNumbers = loadGenerators(IdNumberGenerator.class);
         for (IdNumberGenerator idNumber : idNumbers) {
-            countryProviders.put(idNumber.countryCode(), idNumber);
+            registry.registerCountryProvider(idNumber);
         }
     }
 
@@ -65,7 +60,7 @@ public class IdNumber extends AbstractProvider<BaseProviders> {
     }
 
     private Optional<IdNumberGenerator> countryProvider() {
-        return Optional.ofNullable(countryProviders.get(country()));
+        return Optional.ofNullable(registry.byCountryCode(country()));
     }
 
     private String country() {
@@ -275,14 +270,6 @@ public class IdNumber extends AbstractProvider<BaseProviders> {
 
     @SuppressWarnings("unchecked")
     private <T extends IdNumberGenerator> T provider(Class<T> clazz) {
-        return (T) providers.computeIfAbsent(clazz, aClass -> create(clazz));
-    }
-
-    private <T extends IdNumberGenerator> T create(Class<T> clazz) {
-        try {
-            return clazz.getDeclaredConstructor().newInstance();
-        } catch (InstantiationException | NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
-            throw new RuntimeException("Failed to instantiate class " + clazz.getName(), e);
-        }
+        return registry.provider(clazz);
     }
 }

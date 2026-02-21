@@ -1,14 +1,11 @@
 package net.datafaker.transformations.sql;
 
-import net.datafaker.sequence.FakeSequence;
-import net.datafaker.sequence.FakeStream;
 import net.datafaker.transformations.CompositeField;
 import net.datafaker.transformations.Field;
 import net.datafaker.transformations.Schema;
 import net.datafaker.transformations.SimpleField;
 import net.datafaker.transformations.Transformer;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -329,24 +326,7 @@ public class SqlTransformer<IN> implements Transformer<IN, CharSequence> {
         if (schema.getFields().length == 0) {
             return EMPTY_RESULT;
         }
-        if (input instanceof FakeSequence<?> fakeSequence && fakeSequence.isInfinite()) {
-            throw new IllegalArgumentException("The sequence should be finite of size: " + input);
-        }
-
-        final List<IN> inputs;
-        if (input instanceof FakeStream<IN> fakeStream) {
-            Stream<IN> stream = fakeStream.get();
-            inputs = stream.toList();
-        } else if (input instanceof FakeSequence<?> fakeSequence) {
-            inputs = fakeSequence.get();
-        } else if (input instanceof List<IN> list) {
-            inputs = list;
-        } else {
-            inputs = new ArrayList<>();
-            for (IN o : input) {
-                inputs.add(o);
-            }
-        }
+        final List<IN> inputs = SqlInputCollector.collect(input);
 
         int limit = inputs.size();
         if (withBatchMode) {

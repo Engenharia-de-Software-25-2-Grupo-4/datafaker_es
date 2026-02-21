@@ -1,15 +1,7 @@
 package net.datafaker.providers.base;
 
-
-import javax.imageio.ImageIO;
 import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.util.Base64;
 
-import static java.awt.Color.WHITE;
 import static java.util.Objects.requireNonNull;
 import static net.datafaker.providers.base.Image.ImageType.BMP;
 import static net.datafaker.providers.base.Image.ImageType.GIF;
@@ -131,58 +123,12 @@ public class Image extends AbstractProvider<BaseProviders> {
     }
 
     private String generateBase64RasterImage(ImageType imageType, int width, int height) {
-        BufferedImage bufferedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-        Graphics2D graphics = bufferedImage.createGraphics();
-
-        int boxSize = Math.max(1, width / 8);
-
-        // Fill the image with white background
-        graphics.setColor(WHITE);
-        graphics.fillRect(0, 0, width, height);
-
-        // Draw random colored boxes
-        for (int y = 0; y < height; y += boxSize) {
-            for (int x = 0; x < width; x += boxSize) {
-                Color randomColor = randomColor();
-                graphics.setColor(randomColor);
-                graphics.fillRect(x, y, boxSize, boxSize);
-            }
-        }
-        graphics.dispose();
-
-        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            ImageIO.write(bufferedImage, imageType.name(), baos);
-            byte[] imageBytes = baos.toByteArray();
-            return "data:" + imageType.mimeType + ";base64," + Base64.getEncoder().encodeToString(imageBytes);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to generate image %s of size %sx%s".formatted(imageType, width, height), e);
-        }
+        return ImageBase64Renderer.renderRaster(imageType, width, height, this::randomColor);
     }
 
     private String generateBase64VectorImage(ImageType imageType, int width, int height) {
-        StringBuilder svg = new StringBuilder();
-        svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(DEFAULT_WIDTH).append("\" height=\"").append(DEFAULT_HEIGHT).append("\">");
-
-        int boxSize = Math.max(1, width / 8);
-
-        for (int y = 0; y < height; y += boxSize) {
-            for (int x = 0; x < width; x += boxSize) {
-                Color randomColor = randomColor();
-                String color = String.format("#%02x%02x%02x", randomColor.getRed(), randomColor.getGreen(), randomColor.getBlue());
-                svg.append("<rect x=\"").append(x)
-                    .append("\" y=\"").append(y)
-                    .append("\" width=\"").append(boxSize)
-                    .append("\" height=\"").append(boxSize)
-                    .append("\" fill=\"").append(color)
-                    .append("\"/>");
-            }
-        }
-
-        svg.append("</svg>");
-
-        String svgString = svg.toString();
-        String base64Svg = Base64.getEncoder().encodeToString(svgString.getBytes());
-        return "data:" + imageType.mimeType + ";base64," + base64Svg;
+        // Preserve existing behavior: SVG output always uses the default dimensions.
+        return ImageBase64Renderer.renderVector(imageType, DEFAULT_WIDTH, DEFAULT_HEIGHT, this::randomColor);
     }
 
     private Color randomColor() {

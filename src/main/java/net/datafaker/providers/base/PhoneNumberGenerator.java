@@ -9,17 +9,14 @@ import com.google.i18n.phonenumbers.Phonenumber;
 import net.datafaker.service.FakeValuesService;
 import net.datafaker.service.FakerContext;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
-import static java.util.Objects.requireNonNull;
 
 class PhoneNumberGenerator {
     private static final PhoneNumberUtil libPhoneNumber = PhoneNumberUtil.getInstance();
     private static final Map<CacheKey, String> CACHE = new ConcurrentHashMap<>();
     private static final int MAX_RETRIES = 100;
+    private static final PhoneMetadataResolver METADATA_RESOLVER = PhoneMetadataResolver.reflective(libPhoneNumber);
 
     private final FakeValuesService fakeValuesService;
     private final FakerContext context;
@@ -71,14 +68,7 @@ class PhoneNumberGenerator {
     }
 
     private static Phonemetadata.PhoneMetadata getPhoneMetadata(String countryCodeIso2) {
-        try {
-            Method method = libPhoneNumber.getClass().getDeclaredMethod("getMetadataForRegion", String.class);
-            method.setAccessible(true);
-            Phonemetadata.PhoneMetadata metadata = (Phonemetadata.PhoneMetadata) method.invoke(libPhoneNumber, countryCodeIso2);
-            return requireNonNull(metadata, () -> "Unsupported country code: %s".formatted(countryCodeIso2));
-        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
-            throw new RuntimeException("Failed to extract phone number metadata for region " + countryCodeIso2, e);
-        }
+        return METADATA_RESOLVER.resolve(countryCodeIso2);
     }
 
     private record CacheKey(
