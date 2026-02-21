@@ -71,7 +71,7 @@ public class LatvianIdNumber implements IdNumberGenerator {
             checkSum += CHECKSUM_COEFFICIENTS[i] * digit;
         }
 
-        return ((1101 - checkSum) % 11) % 10;
+        return (1101 - checkSum) % 11 % 10;
     }
 
 }

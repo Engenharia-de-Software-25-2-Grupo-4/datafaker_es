@@ -548,11 +548,11 @@ public class Internet extends AbstractProvider<BaseProviders> {
         long leastSigBits = bb.getLong(8);
 
         // Set the version to 7 (bits 4-7 of the time_hi_and_version field)
-        mostSigBits &= ~(0xF000L);  // clear version
+        mostSigBits &= ~0xF000L;  // clear version
         mostSigBits |= 0x7000L;     // set to version 7
 
         // Set the variant to IETF variant (bits 6-7 of the clock_seq_hi_and_reserved field)
-        leastSigBits &= ~(0xC000000000000000L); // clear variant
+        leastSigBits &= ~0xC000000000000000L; // clear variant
         leastSigBits |= 0x8000000000000000L;    // set to IETF variant
 
         return new UUID(mostSigBits, leastSigBits).toString();

@@ -186,7 +186,7 @@ public class Finance extends AbstractProvider<BaseProviders> {
         for (int i = 0; i < basis.length(); i++) {
             final char c = basis.charAt(i);
             if (Character.isLetter(c)) {
-                sb.append((c - 'a') + 10);
+                sb.append(c - 'a' + 10);
             } else {
                 sb.append(c);
             }

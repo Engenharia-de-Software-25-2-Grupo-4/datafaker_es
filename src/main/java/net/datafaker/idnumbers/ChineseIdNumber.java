@@ -87,8 +87,8 @@ public class ChineseIdNumber implements IdNumberGenerator {
         int month = birthday.getMonthValue();
         int day = birthday.getDayOfMonth();
         res[offset] = (char)('0' + year / 1000);
-        res[offset + 1] = (char)('0' + (year % 1000) / 100);
-        res[offset + 2] = (char)('0' + (year % 100) / 10);
+        res[offset + 1] = (char)('0' + year % 1000 / 100);
+        res[offset + 2] = (char)('0' + year % 100 / 10);
         res[offset + 3] = (char)('0' + year % 10);
         res[offset + 4] = (char)('0' + month / 10);
         res[offset + 5] = (char)('0' + month % 10);

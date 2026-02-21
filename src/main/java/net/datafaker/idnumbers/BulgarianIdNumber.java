@@ -69,6 +69,6 @@ public class BulgarianIdNumber implements IdNumberGenerator {
 
     int checksum(String text) {
         int checksum = multiply(text, CHECKSUM_WEIGHTS);
-        return (checksum % 11) % 10;
+        return checksum % 11 % 10;
     }
 }

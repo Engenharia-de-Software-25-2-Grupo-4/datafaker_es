@@ -70,7 +70,7 @@ public class Barcode extends AbstractProvider<BaseProviders> {
 
         final int var = calculateVar(length, odd, even);
 
-        int rounded = roundToHighestMultiplyOfTen((var));
+        int rounded = roundToHighestMultiplyOfTen(var);
         int checkDigit = rounded - var;
         int product = 10;
         while (product <= checkDigit) {

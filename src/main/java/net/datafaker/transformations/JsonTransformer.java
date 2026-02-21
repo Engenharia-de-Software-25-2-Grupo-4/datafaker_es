@@ -30,7 +30,7 @@ public class JsonTransformer<IN> implements Transformer<IN, CharSequence> {
         StringBuilder sb = new StringBuilder();
         sb.append("{");
         for (int i = 0; i < fields.length; i++) {
-            value2String((fields[i].getName()), sb);
+            value2String(fields[i].getName(), sb);
             sb.append(": ");
             if (fields[i] instanceof CompositeField) {
                 sb.append(apply(input, (CompositeField) fields[i], i));
@@ -108,7 +108,7 @@ public class JsonTransformer<IN> implements Transformer<IN, CharSequence> {
             }
             i++;
             if (value instanceof CompositeField<?, ?>) {
-                sb.append(apply(input, ((CompositeField) value)));
+                sb.append(apply(input, (CompositeField) value));
             } else {
                 applyValue(input, sb, value);
             }

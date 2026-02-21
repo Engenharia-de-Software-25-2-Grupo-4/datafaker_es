@@ -284,14 +284,14 @@ public class Text extends AbstractProvider<BaseProviders> {
                 && numberOfRequiredSymbols - numberOfRequired == buffer.length - idx) {
                 for (int j = 0; j < textRuleConfig.textKeys.length; j++) {
                     while (required[j] > 0) {
-                        buffer[idx++] = textRuleConfig.textKeys[j][((char) (bytes[bytesCounter++])) % textRuleConfig.textKeys[j].length];
+                        buffer[idx++] = textRuleConfig.textKeys[j][(char) bytes[bytesCounter++] % textRuleConfig.textKeys[j].length];
                         numberOfRequired++;
                         required[j]--;
                     }
                     if (idx == buffer.length) break;
                 }
             } else {
-                int index = ((char) (bytes[bytesCounter++])) % textRuleConfig.textKeys.length;
+                int index = (char) bytes[bytesCounter++] % textRuleConfig.textKeys.length;
                 if (required[index] > 0) {
                     numberOfRequired++;
                     required[index]--;

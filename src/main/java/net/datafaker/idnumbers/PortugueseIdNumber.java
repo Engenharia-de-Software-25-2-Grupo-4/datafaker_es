@@ -61,7 +61,7 @@ public class PortugueseIdNumber implements IdNumberGenerator {
             checkSum += (10 - i) * digit;
         }
 
-        int val = (checkSum / 11) * 11;
+        int val = checkSum / 11 * 11;
         checkSum -= val;
         if (checkSum == 0 || checkSum == 1) {
             checkSum = 0;

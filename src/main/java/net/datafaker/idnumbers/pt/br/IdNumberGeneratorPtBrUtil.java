@@ -35,12 +35,12 @@ public final class IdNumberGeneratorPtBrUtil {
             int d1 = digit(calculateWeight(cnpj, 9, 4, 12) + calculateWeight(cnpj, 5, 0, 4));
             int d2 = digit((d1 * 2) + calculateWeight(cnpj, 9, 5, 12) + calculateWeight(cnpj, 6, 0, 5));
 
-            cnpj = (cnpj + d1) + d2;
+            cnpj = cnpj + d1 + d2;
         } else {
             cnpj = String.valueOf(faker.random().nextInt(1000000000) + (faker.random().nextInt(90) + 10) * 1000000000000L);
         }
 
-        String result = (formatted) ? DocumentFormatterUtil.cnpj(cnpj) : cnpj;
+        String result = formatted ? DocumentFormatterUtil.cnpj(cnpj) : cnpj;
 
         // Sometimes the generated number is not what you expected, for example, you expected an invalid number,
         // but the generated number is valid. This fixes the issue by generating a new number until it matches the expectation.
@@ -69,7 +69,7 @@ public final class IdNumberGeneratorPtBrUtil {
             int d1 = digit(calculateWeight(cpf, 10, 0, cpf.length()));
             int d2 = digit((d1 * 2) + calculateWeight(cpf, 11, 0, cpf.length()));
 
-            cpf = (cpf + d1) + d2;
+            cpf = cpf + d1 + d2;
         } else {
             cpf = String.valueOf(faker.random().nextInt(1000000000) + (faker.random().nextInt(90) + 10) * 1000000000L);
         }
@@ -121,7 +121,7 @@ public final class IdNumberGeneratorPtBrUtil {
         int d1 = digit(calculateWeight(cpfUnmask, 10, 0, 9));
         int d2 = digit((d1 * 2) + calculateWeight(cpfUnmask, 11, 0, 9));
 
-        return cpfUnmask.equals((cpfPartial + d1) + d2);
+        return cpfUnmask.equals(cpfPartial + d1 + d2);
     }
 
 

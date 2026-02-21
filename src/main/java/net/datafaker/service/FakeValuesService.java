@@ -289,7 +289,7 @@ public class FakeValuesService {
                 int start = 0;
                 while (j < itemStrLength) {
                     char c;
-                    while (j < itemStrLength - 2 && ((itemStr.charAt(j)) != '#' || itemStr.charAt(j + 1) != '{')) j++;
+                    while (j < itemStrLength - 2 && (itemStr.charAt(j) != '#' || itemStr.charAt(j + 1) != '{')) j++;
                     int startWord = j + 2;
                     boolean letterOrDigitOnly = true;
                     j = startWord;
