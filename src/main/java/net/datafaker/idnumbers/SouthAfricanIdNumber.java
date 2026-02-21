@@ -115,17 +115,17 @@ public class SouthAfricanIdNumber implements IdNumberGenerator {
      * @param ssn social security number
      */
     private static boolean parseDate(String ssn) {
-        if (ChronoField.YEAR.range().isValidIntValue(Integer.parseInt(ssn, 0, 2, 10))) {
-            if (ChronoField.MONTH_OF_YEAR.range().isValidIntValue(Integer.parseInt(ssn, 2, 4, 10))) {
-                if (ChronoField.DAY_OF_MONTH.range().isValidIntValue(Integer.parseInt(ssn, 4, 6, 10))) {
-                    String dateString = ssn.substring(0, 6);
-                    LocalDate date = LocalDate.parse(dateString, DATE_TIME_FORMATTER);
-                    // want to check that the parsed date is equal to the supplied data, most of the attempts will fail
-                    String reversed = date.format(DATE_TIME_FORMATTER);
-                    return !reversed.equals(dateString);
-                }
-            }
+        if (ChronoField.YEAR.range().isValidIntValue(Integer.parseInt(ssn, 0, 2, 10))
+                && ChronoField.MONTH_OF_YEAR.range().isValidIntValue(Integer.parseInt(ssn, 2, 4, 10))
+                && ChronoField.DAY_OF_MONTH.range().isValidIntValue(Integer.parseInt(ssn, 4, 6, 10))) {
+
+            String dateString = ssn.substring(0, 6);
+            LocalDate date = LocalDate.parse(dateString, DATE_TIME_FORMATTER);
+            // want to check that the parsed date is equal to the supplied data, most of the attempts will fail
+            String reversed = date.format(DATE_TIME_FORMATTER);
+            return !reversed.equals(dateString);
         }
+        
         return false;
     }
 
