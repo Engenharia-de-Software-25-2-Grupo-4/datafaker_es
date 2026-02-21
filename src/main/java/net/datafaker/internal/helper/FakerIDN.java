@@ -14,7 +14,7 @@ public class FakerIDN {
     public static String toASCII(String in) {
         try {
             return IDN.toASCII(in);
-        } catch (IllegalArgumentException ignore) {
+        } catch (IllegalArgumentException ignored) {
             // let's continue with the character by character encoding hack.
         }
         final StringBuilder asciiResult = new StringBuilder();
@@ -22,6 +22,7 @@ public class FakerIDN {
             try {
                 asciiResult.append(IDN.toASCII(in.substring(i, i + 1)));
             } catch (IllegalArgumentException ignored) {
+                // let's continue with the character by character encoding hack.
             }
         }
         if (asciiResult.isEmpty()) {
